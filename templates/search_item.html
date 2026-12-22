@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Search Items - CampusLoop{% endblock %}
+{% block content %}
+<div class="search-hero">
+    <div class="page-head">
+        <p class="eyebrow">Explore Campus</p>
+        <h1>Find what you need</h1>
+    </div>
+    <form class="search-bar" method="get" action="{{ url_for('search_item') }}">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search by item name, e.g. cycle, calculator, textbook..." autofocus>
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    {% if items %}
+    <div class="filter-pills" role="group" aria-label="Filter by exchange type">
+        <button type="button" class="pill active" data-filter-type="all">All</button>
+        <button type="button" class="pill" data-filter-type="Rental">Rental</button>
+        <button type="button" class="pill" data-filter-type="Barter">Barter</button>
+        <button type="button" class="pill" data-filter-type="Free">Free lending</button>
+    </div>
+    {% endif %}
+</div>
+{% if items %}
+<p class="muted result-count">{{ items|length }} item{{ '' if items|length == 1 else 's' }} available</p>
+<div class="grid grid-3">
+    {% for item in items %}
+    <div class="card item-card" data-type="{{ item.exchange_type }}">
+        <a class="thumb-link" href="{{ url_for('item_details', item_id=item.item_id) }}">
+            {% if item.image %}
+            <img class="thumb" src="{{ url_for('static', path='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+            {% else %}
+            <div class="thumb placeholder">No image</div>
+            {% endif %}
+        </a>
+        <div class="item-body">
+            <p class="meta"><span>{{ item.category }}</span><span class="badge badge-type">{{ item.exchange_type|type_label }}</span></p>
+            <h3><a href="{{ url_for('item_details', item_id=item.item_id) }}">{{ item.item_name }}</a></h3>
+            <p class="price">{{ item|terms }}</p>
+            <p class="muted small">Listed by {{ item.owner_name }}</p>
+        </div>
+        <div class="item-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('item_details', item_id=item.item_id) }}">View</a>
+            {% if item.owner_id == user.student_id %}
+            <span class="muted small">Your listing</span>
+            {% elif item.my_request %}
+            <span class="muted small">Requested</span>
+            {% else %}
+            <form method="post" action="{{ url_for('request_item', item_id=item.item_id) }}">
+                <button class="btn btn-primary btn-sm" type="submit">Request</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+    <p>Item not available.</p>
+    <a class="btn btn-secondary" href="{{ url_for('search_item') }}">Clear search</a>
+</div>
+{% endif %}
+{% endblock %}

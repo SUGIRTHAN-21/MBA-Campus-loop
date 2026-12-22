@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ item.item_name }} - CampusLoop{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ item.item_name }}</h1>
+</div>
+<div class="card details">
+    <div class="details-media">
+        {% if item.image %}
+        <img class="thumb thumb-large" src="{{ url_for('static', path='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+        {% else %}
+        <div class="thumb thumb-large placeholder">No image</div>
+        {% endif %}
+    </div>
+    <div class="details-info">
+        <dl class="summary">
+            <div><dt>Category</dt><dd>{{ item.category }}</dd></div>
+            <div><dt>Exchange type</dt><dd>{{ item.exchange_type|type_label }}</dd></div>
+            <div><dt>Terms</dt><dd>{{ item|terms }}</dd></div>
+            <div><dt>Owner</dt><dd>{{ item.owner_name }}</dd></div>
+            <div><dt>Status</dt><dd><span class="badge badge-{{ item.availability|lower }}">{{ item.availability }}</span></dd></div>
+            <div>
+                <dt>Contact number</dt>
+                <dd>{% if show_contact %}{{ item.contact_number }}{% else %}Visible after you send a request{% endif %}</dd>
+            </div>
+        </dl>
+        <div class="actions">
+            {% if is_owner %}
+            <a class="btn btn-secondary" href="{{ url_for('edit_item', item_id=item.item_id) }}">Edit listing</a>
+            {% elif active %}
+            <span class="badge badge-{{ active.request_status|lower }}">Request {{ active.request_status|lower }}</span>
+            <a class="btn btn-secondary" href="{{ url_for('requests_page') }}">View requests</a>
+            {% elif item.availability == 'Available' %}
+            <form method="post" action="{{ url_for('request_item', item_id=item.item_id) }}">
+                <button class="btn btn-primary" type="submit">Request</button>
+            </form>
+            {% else %}
+            <span class="muted">Item not available.</span>
+            {% endif %}
+            <a class="btn btn-secondary" href="{{ url_for('search_item') }}">Back to search</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

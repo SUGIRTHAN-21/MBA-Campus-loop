@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Requests - CampusLoop{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Requests</h1>
+</div>
+
+<h2 class="section-title">Incoming requests</h2>
+{% if incoming %}
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Requested by</th>
+                <th>Contact</th>
+                <th>Terms</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in incoming %}
+            <tr>
+                <td data-label="Item">{{ r.item_name }}</td>
+                <td data-label="Requested by">{{ r.requester_name }}</td>
+                <td data-label="Contact">{{ r.requester_phone }}</td>
+                <td data-label="Terms">{{ r|terms }}</td>
+                <td data-label="Date">{{ r.request_date[:10] }}</td>
+                <td data-label="Status"><span class="badge badge-{{ r.request_status|lower }}">{{ r.request_status }}</span></td>
+                <td data-label="Action" class="cell-actions">
+                    {% if r.request_status == 'Pending' %}
+                    <div class="inline-actions">
+                        <form method="post" action="{{ url_for('respond_request', request_id=r.request_id, action='accept') }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Accept</button>
+                        </form>
+                        <form method="post" action="{{ url_for('respond_request', request_id=r.request_id, action='reject') }}">
+                            <button class="btn btn-secondary btn-sm" type="submit">Reject</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span class="muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty"><p>No incoming requests.</p></div>
+{% endif %}
+
+<h2 class="section-title">My requests</h2>
+{% if outgoing %}
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Owner</th>
+                <th>Contact</th>
+                <th>Terms</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in outgoing %}
+            <tr>
+                <td data-label="Item">{{ r.item_name }}</td>
+                <td data-label="Owner">{{ r.owner_name }}</td>
+                <td data-label="Contact">{% if r.request_status in ('Pending', 'Accepted') %}{{ r.contact_number }}{% else %}-{% endif %}</td>
+                <td data-label="Terms">{{ r|terms }}</td>
+                <td data-label="Date">{{ r.request_date[:10] }}</td>
+                <td data-label="Status"><span class="badge badge-{{ r.request_status|lower }}">{{ r.request_status }}</span></td>
+                <td data-label="Action" class="cell-actions">
+                    {% if r.request_status == 'Accepted' and not r.has_tx %}
+                        {% if r.availability == 'Available' %}
+                            {% if r.exchange_type == 'Rental' %}
+                            <a class="btn btn-primary btn-sm" href="{{ url_for('payment', request_id=r.request_id) }}">Proceed to payment</a>
+                            {% else %}
+                            <form method="post" action="{{ url_for('confirm_exchange', request_id=r.request_id) }}">
+                                <button class="btn btn-primary btn-sm" type="submit">Confirm exchange</button>
+                            </form>
+                            {% endif %}
+                        {% else %}
+                        <span class="muted">Item unavailable</span>
+                        {% endif %}
+                    {% elif r.has_tx %}
+                    <span class="muted">Confirmed</span>
+                    {% else %}
+                    <span class="muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty"><p>You have not requested any items.</p></div>
+{% endif %}
+{% endblock %}

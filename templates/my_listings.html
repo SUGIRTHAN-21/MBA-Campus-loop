@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Listings - CampusLoop{% endblock %}
+{% block content %}
+<div class="page-head page-head-row">
+    <h1>My Listings</h1>
+    <a class="btn btn-primary" href="{{ url_for('add_item') }}">Add item</a>
+</div>
+{% if items %}
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Terms</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td data-label="Item"><a href="{{ url_for('item_details', item_id=item.item_id) }}">{{ item.item_name }}</a></td>
+                <td data-label="Category">{{ item.category }}</td>
+                <td data-label="Type">{{ item.exchange_type|type_label }}</td>
+                <td data-label="Terms">{{ item|terms }}</td>
+                <td data-label="Status"><span class="badge badge-{{ item.availability|lower }}">{{ item.availability }}</span></td>
+                <td data-label="Actions" class="cell-actions">
+                    <div class="inline-actions">
+                        <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_item', item_id=item.item_id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('toggle_listing', item_id=item.item_id) }}">
+                            <button class="btn btn-secondary btn-sm" type="submit">
+                                {{ 'Mark unavailable' if item.availability == 'Available' else 'Mark available' }}
+                            </button>
+                        </form>
+                        <form method="post" action="{{ url_for('delete_listing', item_id=item.item_id) }}" data-confirm="Remove this listing?">
+                            <button class="btn btn-danger btn-sm" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty">
+    <p>You have not listed any items yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('add_item') }}">Add your first item</a>
+</div>
+{% endif %}
+{% endblock %}

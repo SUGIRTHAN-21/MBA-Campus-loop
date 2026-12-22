@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Item' if item else 'Add Item' }} - CampusLoop{% endblock %}
+{% block content %}
+{% set current = values.get('exchange_type', 'Rental') %}
+<div class="page-head">
+    <h1>{{ 'Edit Item' if item else 'Add Item' }}</h1>
+</div>
+<form class="card form form-wide" method="post" enctype="multipart/form-data">
+    <div class="field">
+        <label for="item_name">Item name</label>
+        <input type="text" id="item_name" name="item_name" maxlength="80" value="{{ values.get('item_name', '') }}" required>
+    </div>
+    <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            <option value="">Select category</option>
+            {% for c in categories %}
+            <option value="{{ c }}" {% if values.get('category') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="image">Item image <span class="optional">(optional)</span></label>
+        {% if item and item.image %}
+        <img id="image-preview" class="thumb thumb-small" src="{{ url_for('static', path='uploads/' ~ item.image) }}" alt="{{ item.item_name }}">
+        {% else %}
+        <img id="image-preview" class="thumb thumb-small" src="" alt="Preview" hidden>
+        {% endif %}
+        <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
+    </div>
+    <div class="field">
+        <label for="exchange_type">Exchange type</label>
+        <select id="exchange_type" name="exchange_type" required>
+            <option value="Rental" {% if current == 'Rental' %}selected{% endif %}>Rental</option>
+            <option value="Barter" {% if current == 'Barter' %}selected{% endif %}>Barter</option>
+            <option value="Free" {% if current == 'Free' %}selected{% endif %}>Free lending</option>
+        </select>
+    </div>
+    <div class="field-row" data-exchange="Rental">
+        <div class="field">
+            <label for="rental_amount">Rental amount (₹)</label>
+            <input type="number" id="rental_amount" name="rental_amount" min="1" step="0.01" value="{{ values.get('rental_amount', '') if values.get('rental_amount') else '' }}" required>
+        </div>
+        <div class="field">
+            <label for="rental_period">Charged per</label>
+            <select id="rental_period" name="rental_period" required>
+                {% for p in periods %}
+                <option value="{{ p }}" {% if values.get('rental_period') == p %}selected{% endif %}>{{ p|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="field" data-exchange="Barter">
+        <label for="expected_exchange">Expected in exchange</label>
+        <input type="text" id="expected_exchange" name="expected_exchange" maxlength="120" value="{{ values.get('expected_exchange', '') or '' }}" required>
+    </div>
+    <div class="field">
+        <label for="contact_number">Contact number</label>
+        <input type="tel" id="contact_number" name="contact_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="{{ values.get('contact_number', '') }}" required>
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if item else 'Add item' }}</button>
+        <a class="btn btn-secondary" href="{{ url_for('my_listings') if item else url_for('dashboard') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

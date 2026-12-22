@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Register - CampusLoop{% endblock %}
+{% block content %}
+<div class="auth-split">
+    <aside class="auth-aside">
+        <h2>Join your campus community.</h2>
+        <ul>
+            <li>Free to register</li>
+            <li>List an item in under a minute</li>
+            <li>Only a small fee on rentals</li>
+        </ul>
+    </aside>
+    <form class="card form auth-form" method="post">
+        <h1>Create account</h1>
+        <p class="muted">Use your college details to get started.</p>
+        <div class="field">
+            <label for="student_name">Full name</label>
+            <input type="text" id="student_name" name="student_name" value="{{ values.get('student_name', '') }}" required>
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ values.get('email', '') }}" required>
+        </div>
+        <div class="field">
+            <label for="phone_number">Contact number</label>
+            <input type="tel" id="phone_number" name="phone_number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="{{ values.get('phone_number', '') }}" required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" minlength="6" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Register</button>
+        <p class="form-foot">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    </form>
+</div>
+{% endblock %}
